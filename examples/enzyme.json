@@ -1,0 +1,292 @@
+{
+  "format": "fingerpost/1",
+  "title": "What does puromycin do to this enzyme?",
+  "question": "Treating the enzyme with puromycin changes its reaction rate. Does it make each enzyme work faster, change how tightly it holds its substrate, or both?",
+  "source": "Treloar (1974), University of Toronto M.Sc. thesis, reproduced in Bates and Watts (1988) and shipped with R as the Puromycin dataset.",
+  "inputs": [
+    {
+      "name": "conc",
+      "label": "substrate concentration",
+      "unit": "ppm",
+      "min": 0.01,
+      "max": 2,
+      "scale": "log"
+    },
+    {
+      "name": "treated",
+      "label": "enzyme",
+      "levels": [
+        {
+          "value": 0,
+          "label": "untreated"
+        },
+        {
+          "value": 1,
+          "label": "treated"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "rate",
+      "label": "reaction rate",
+      "unit": "cpm/min"
+    }
+  ],
+  "data": [
+    {
+      "x": {
+        "conc": 0.02,
+        "treated": 1
+      },
+      "y": {
+        "rate": 76
+      }
+    },
+    {
+      "x": {
+        "conc": 0.02,
+        "treated": 1
+      },
+      "y": {
+        "rate": 47
+      }
+    },
+    {
+      "x": {
+        "conc": 0.06,
+        "treated": 1
+      },
+      "y": {
+        "rate": 97
+      }
+    },
+    {
+      "x": {
+        "conc": 0.06,
+        "treated": 1
+      },
+      "y": {
+        "rate": 107
+      }
+    },
+    {
+      "x": {
+        "conc": 0.11,
+        "treated": 1
+      },
+      "y": {
+        "rate": 123
+      }
+    },
+    {
+      "x": {
+        "conc": 0.11,
+        "treated": 1
+      },
+      "y": {
+        "rate": 139
+      }
+    },
+    {
+      "x": {
+        "conc": 0.22,
+        "treated": 1
+      },
+      "y": {
+        "rate": 159
+      }
+    },
+    {
+      "x": {
+        "conc": 0.22,
+        "treated": 1
+      },
+      "y": {
+        "rate": 152
+      }
+    },
+    {
+      "x": {
+        "conc": 0.56,
+        "treated": 1
+      },
+      "y": {
+        "rate": 191
+      }
+    },
+    {
+      "x": {
+        "conc": 0.56,
+        "treated": 1
+      },
+      "y": {
+        "rate": 201
+      }
+    },
+    {
+      "x": {
+        "conc": 1.1,
+        "treated": 1
+      },
+      "y": {
+        "rate": 207
+      }
+    },
+    {
+      "x": {
+        "conc": 1.1,
+        "treated": 1
+      },
+      "y": {
+        "rate": 200
+      }
+    },
+    {
+      "x": {
+        "conc": 0.02,
+        "treated": 0
+      },
+      "y": {
+        "rate": 67
+      }
+    },
+    {
+      "x": {
+        "conc": 0.02,
+        "treated": 0
+      },
+      "y": {
+        "rate": 51
+      }
+    },
+    {
+      "x": {
+        "conc": 0.06,
+        "treated": 0
+      },
+      "y": {
+        "rate": 84
+      }
+    },
+    {
+      "x": {
+        "conc": 0.06,
+        "treated": 0
+      },
+      "y": {
+        "rate": 86
+      }
+    },
+    {
+      "x": {
+        "conc": 0.11,
+        "treated": 0
+      },
+      "y": {
+        "rate": 98
+      }
+    },
+    {
+      "x": {
+        "conc": 0.11,
+        "treated": 0
+      },
+      "y": {
+        "rate": 115
+      }
+    },
+    {
+      "x": {
+        "conc": 0.22,
+        "treated": 0
+      },
+      "y": {
+        "rate": 131
+      }
+    },
+    {
+      "x": {
+        "conc": 0.22,
+        "treated": 0
+      },
+      "y": {
+        "rate": 124
+      }
+    },
+    {
+      "x": {
+        "conc": 0.56,
+        "treated": 0
+      },
+      "y": {
+        "rate": 144
+      }
+    },
+    {
+      "x": {
+        "conc": 0.56,
+        "treated": 0
+      },
+      "y": {
+        "rate": 158
+      }
+    },
+    {
+      "x": {
+        "conc": 1.1,
+        "treated": 0
+      },
+      "y": {
+        "rate": 160
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "nothing",
+      "name": "No effect",
+      "claim": "Puromycin changes nothing. The two batches differ only by noise.",
+      "source": "param Vmax ~ lognormal(150, 0.5) : cpm/min\nparam Km ~ lognormal(0.1, 1) : ppm\nparam noise ~ halfnormal(20) : cpm/min\nlet V = Vmax\nlet K = Km\nobserve rate ~ normal(V * conc / (K + conc), noise)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    },
+    {
+      "id": "speed",
+      "name": "Faster turnover",
+      "claim": "Treated enzyme works faster at every concentration, but holds the substrate just as tightly.",
+      "source": "param Vmax ~ lognormal(150, 0.5) : cpm/min\nparam Km ~ lognormal(0.1, 1) : ppm\nparam speedup ~ lognormal(1, 0.4)\nparam noise ~ halfnormal(20) : cpm/min\nlet V = Vmax * if(treated > 0.5, speedup, 1)\nlet K = Km\nobserve rate ~ normal(V * conc / (K + conc), noise)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    },
+    {
+      "id": "grip",
+      "name": "Changed grip",
+      "claim": "Treated enzyme holds its substrate more or less tightly, but its top speed is the same.",
+      "source": "param Vmax ~ lognormal(150, 0.5) : cpm/min\nparam Km ~ lognormal(0.1, 1) : ppm\nparam grip ~ lognormal(1, 0.7)\nparam noise ~ halfnormal(20) : cpm/min\nlet V = Vmax\nlet K = Km * if(treated > 0.5, grip, 1)\nobserve rate ~ normal(V * conc / (K + conc), noise)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    },
+    {
+      "id": "both",
+      "name": "Both",
+      "claim": "Treatment changes top speed and grip independently.",
+      "source": "param Vmax ~ lognormal(150, 0.5) : cpm/min\nparam Km ~ lognormal(0.1, 1) : ppm\nparam speedup ~ lognormal(1, 0.4)\nparam grip ~ lognormal(1, 0.7)\nparam noise ~ halfnormal(20) : cpm/min\nlet V = Vmax * if(treated > 0.5, speedup, 1)\nlet K = Km * if(treated > 0.5, grip, 1)\nobserve rate ~ normal(V * conc / (K + conc), noise)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "format": "fingerpost/1",
+  "title": "What kind of outbreak was this? (sixth explanation added)",
+  "question": "In January 1978 influenza swept a boarding school of 763 boys. The infirmary counted boys in bed each day. Were the boys in bed the ones spreading it, and could everyone have caught it?",
+  "source": "British Medical Journal, 4 March 1978, p. 587. Daily counts as digitised in the R package outbreaks (influenza_england_1978_school). 512 boys fell ill in total.",
+  "inputs": [
+    {
+      "name": "day",
+      "label": "days since 22 January",
+      "unit": "day",
+      "role": "time",
+      "min": 0,
+      "max": 14,
+      "step": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "in_bed",
+      "label": "boys in bed",
+      "unit": "boys"
+    },
+    {
+      "name": "convalescent",
+      "label": "boys convalescing",
+      "unit": "boys"
+    },
+    {
+      "name": "ever_ill",
+      "label": "boys who have fallen ill so far",
+      "unit": "boys"
+    }
+  ],
+  "data": [
+    {
+      "x": {
+        "day": 0
+      },
+      "y": {
+        "in_bed": 3,
+        "convalescent": 0
+      }
+    },
+    {
+      "x": {
+        "day": 1
+      },
+      "y": {
+        "in_bed": 8,
+        "convalescent": 0
+      }
+    },
+    {
+      "x": {
+        "day": 2
+      },
+      "y": {
+        "in_bed": 26,
+        "convalescent": 0
+      }
+    },
+    {
+      "x": {
+        "day": 3
+      },
+      "y": {
+        "in_bed": 76,
+        "convalescent": 0
+      }
+    },
+    {
+      "x": {
+        "day": 4
+      },
+      "y": {
+        "in_bed": 225,
+        "convalescent": 9
+      }
+    },
+    {
+      "x": {
+        "day": 5
+      },
+      "y": {
+        "in_bed": 298,
+        "convalescent": 17
+      }
+    },
+    {
+      "x": {
+        "day": 6
+      },
+      "y": {
+        "in_bed": 258,
+        "convalescent": 105
+      }
+    },
+    {
+      "x": {
+        "day": 7
+      },
+      "y": {
+        "in_bed": 233,
+        "convalescent": 162
+      }
+    },
+    {
+      "x": {
+        "day": 8
+      },
+      "y": {
+        "in_bed": 189,
+        "convalescent": 176
+      }
+    },
+    {
+      "x": {
+        "day": 9
+      },
+      "y": {
+        "in_bed": 128,
+        "convalescent": 166
+      }
+    },
+    {
+      "x": {
+        "day": 10
+      },
+      "y": {
+        "in_bed": 68,
+        "convalescent": 150
+      }
+    },
+    {
+      "x": {
+        "day": 11
+      },
+      "y": {
+        "in_bed": 29,
+        "convalescent": 85
+      }
+    },
+    {
+      "x": {
+        "day": 12
+      },
+      "y": {
+        "in_bed": 14,
+        "convalescent": 47
+      }
+    },
+    {
+      "x": {
+        "day": 13
+      },
+      "y": {
+        "in_bed": 4,
+        "convalescent": 20
+      }
+    },
+    {
+      "x": {
+        "day": 14
+      },
+      "y": {
+        "ever_ill": 512
+      },
+      "note": "total reported by the BMJ"
+    }
+  ],
+  "models": [
+    {
+      "id": "textbook",
+      "name": "Bed is infectious",
+      "claim": "The boys in bed are the ones spreading it, and every boy could catch it. This is the textbook model.",
+      "source": "param beta ~ lognormal(2, 0.7) : 1/day        # how fast it spreads\nparam leave_bed ~ lognormal(0.4, 0.6) : 1/day  # rate of getting up\nparam recover ~ lognormal(0.5, 0.6) : 1/day    # rate of returning to class\nparam first ~ lognormal(3, 0.7) : boys         # already ill on day 0\nparam k ~ lognormal(20, 1)                    # day-to-day scatter\nlet school = 763 : boys                     # everyone can catch it\nstate S(0) = school - first\nstate I(0) = first\nstate C(0) = 0 : boys\nS' = -beta * S * I / school\nI' = beta * S * I / school - leave_bed * I\nC' = leave_bed * I - recover * C\nobserve in_bed ~ negbinomial(I, k)\nobserve convalescent ~ negbinomial(C, k)\nobserve ever_ill ~ normal(school - S, 10)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    },
+    {
+      "id": "incubation",
+      "name": "Incubation first",
+      "claim": "Boys carry it silently for a day or so before they fall ill. The boys in bed spread it, and every boy could catch it.",
+      "source": "param beta ~ lognormal(2, 0.7) : 1/day        # how fast it spreads\nparam leave_bed ~ lognormal(0.4, 0.6) : 1/day  # rate of getting up\nparam recover ~ lognormal(0.5, 0.6) : 1/day    # rate of returning to class\nparam first ~ lognormal(3, 0.7) : boys         # already ill on day 0\nparam k ~ lognormal(20, 1)                    # day-to-day scatter\nparam wake ~ lognormal(1, 0.5) : 1/day          # end of incubation\nlet school = 763 : boys                     # everyone can catch it\nstate S(0) = school - first\nstate E(0) = 0 : boys\nstate I(0) = first\nstate C(0) = 0 : boys\nS' = -beta * S * I / school\nE' = beta * S * I / school - wake * E\nI' = wake * E - leave_bed * I\nC' = leave_bed * I - recover * C\nobserve in_bed ~ negbinomial(I, k)\nobserve convalescent ~ negbinomial(C, k)\nobserve ever_ill ~ normal(school - S - E, 10)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    },
+    {
+      "id": "later",
+      "name": "Spread before bed",
+      "claim": "Boys spread it while still up and about. By the time they are in bed they are isolated. Every boy could catch it.",
+      "source": "param beta ~ lognormal(2, 0.7) : 1/day        # how fast it spreads\nparam leave_bed ~ lognormal(0.4, 0.6) : 1/day  # rate of getting up\nparam recover ~ lognormal(0.5, 0.6) : 1/day    # rate of returning to class\nparam first ~ lognormal(3, 0.7) : boys         # already ill on day 0\nparam k ~ lognormal(20, 1)                    # day-to-day scatter\nparam collapse ~ lognormal(1, 0.6) : 1/day      # rate of being sent to bed\nlet school = 763 : boys                     # everyone can catch it\nstate S(0) = school - 2 * first\nstate I(0) = first\nstate B(0) = first\nstate C(0) = 0 : boys\nS' = -beta * S * I / school\nI' = beta * S * I / school - collapse * I\nB' = collapse * I - leave_bed * B\nC' = leave_bed * B - recover * C\nobserve in_bed ~ negbinomial(B, k)\nobserve convalescent ~ negbinomial(C, k)\nobserve ever_ill ~ normal(school - S - I, 10)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    },
+    {
+      "id": "immune",
+      "name": "Some already immune",
+      "claim": "The boys in bed spread it, but a share of the school was never going to catch it.",
+      "source": "param beta ~ lognormal(2, 0.7) : 1/day        # how fast it spreads\nparam leave_bed ~ lognormal(0.4, 0.6) : 1/day  # rate of getting up\nparam recover ~ lognormal(0.5, 0.6) : 1/day    # rate of returning to class\nparam first ~ lognormal(3, 0.7) : boys         # already ill on day 0\nparam k ~ lognormal(20, 1)                    # day-to-day scatter\nparam open_share ~ uniform(0.3, 1)              # share who could catch it\nlet school = 763 : boys\nstate S(0) = open_share * school - first\nstate I(0) = first\nstate C(0) = 0 : boys\nS' = -beta * S * I / school\nI' = beta * S * I / school - leave_bed * I\nC' = leave_bed * I - recover * C\nobserve in_bed ~ negbinomial(I, k)\nobserve convalescent ~ negbinomial(C, k)\nobserve ever_ill ~ normal(open_share * school - S, 10)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    },
+    {
+      "id": "later_immune",
+      "name": "Both of those",
+      "claim": "Boys spread it before going to bed, and a share of the school was never going to catch it.",
+      "source": "param beta ~ lognormal(2, 0.7) : 1/day        # how fast it spreads\nparam leave_bed ~ lognormal(0.4, 0.6) : 1/day  # rate of getting up\nparam recover ~ lognormal(0.5, 0.6) : 1/day    # rate of returning to class\nparam first ~ lognormal(3, 0.7) : boys         # already ill on day 0\nparam k ~ lognormal(20, 1)                    # day-to-day scatter\nparam collapse ~ lognormal(1, 0.6) : 1/day      # rate of being sent to bed\nparam open_share ~ uniform(0.3, 1)              # share who could catch it\nlet school = 763 : boys\nstate S(0) = open_share * school - 2 * first\nstate I(0) = first\nstate B(0) = first\nstate C(0) = 0 : boys\nS' = -beta * S * I / school\nI' = beta * S * I / school - collapse * I\nB' = collapse * I - leave_bed * B\nC' = leave_bed * B - recover * C\nobserve in_bed ~ negbinomial(B, k)\nobserve convalescent ~ negbinomial(C, k)\nobserve ever_ill ~ normal(open_share * school - S - I, 10)\n",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      }
+    },
+    {
+      "id": "scheduled",
+      "name": "Illness runs to a schedule",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Simplified from the structure published by Avilov et al. (2024), J. R. Soc. Interface."
+      },
+      "addedAfter": 15,
+      "claim": "Boys spread it before going to bed and some were already immune, as before. But each stage lasts a typical number of days, instead of ending at random.",
+      "source": "param beta ~ lognormal(2, 0.7) : 1/day        # how fast it spreads\nparam leave_bed ~ lognormal(0.4, 0.6) : 1/day  # rate of getting up\nparam recover ~ lognormal(0.5, 0.6) : 1/day    # rate of returning to class\nparam first ~ lognormal(3, 0.7) : boys         # already ill on day 0\nparam k ~ lognormal(20, 1)                    # day-to-day scatter\nparam collapse ~ lognormal(1, 0.6) : 1/day      # rate of being sent to bed\nparam open_share ~ uniform(0.3, 1)              # share who could catch it\nlet school = 763 : boys\nstate S(0) = open_share * school - 2 * first\nstate I1(0) = first : boys\nstate I2(0) = 0 : boys\nstate B1(0) = first : boys\nstate B2(0) = 0 : boys\nstate B3(0) = 0 : boys\nstate B4(0) = 0 : boys\nstate B5(0) = 0 : boys\nstate B6(0) = 0 : boys\nstate B7(0) = 0 : boys\nstate B8(0) = 0 : boys\nstate B9(0) = 0 : boys\nstate B10(0) = 0 : boys\nstate C1(0) = 0 : boys\nstate C2(0) = 0 : boys\nstate C3(0) = 0 : boys\nstate C4(0) = 0 : boys\nstate C5(0) = 0 : boys\nstate C6(0) = 0 : boys\nstate C7(0) = 0 : boys\nstate C8(0) = 0 : boys\nstate C9(0) = 0 : boys\nstate C10(0) = 0 : boys\nlet I = I1 + I2\nlet B = B1 + B2 + B3 + B4 + B5 + B6 + B7 + B8 + B9 + B10\nlet C = C1 + C2 + C3 + C4 + C5 + C6 + C7 + C8 + C9 + C10\nS' = -beta * S * I / school\nI1' = beta * S * I / school - 2 * collapse * I1\nI2' = 2 * collapse * I1 - 2 * collapse * I2\nB1' = 2 * collapse * I2 - 10 * leave_bed * B1\nB2' = 10 * leave_bed * B1 - 10 * leave_bed * B2\nB3' = 10 * leave_bed * B2 - 10 * leave_bed * B3\nB4' = 10 * leave_bed * B3 - 10 * leave_bed * B4\nB5' = 10 * leave_bed * B4 - 10 * leave_bed * B5\nB6' = 10 * leave_bed * B5 - 10 * leave_bed * B6\nB7' = 10 * leave_bed * B6 - 10 * leave_bed * B7\nB8' = 10 * leave_bed * B7 - 10 * leave_bed * B8\nB9' = 10 * leave_bed * B8 - 10 * leave_bed * B9\nB10' = 10 * leave_bed * B9 - 10 * leave_bed * B10\nC1' = 10 * leave_bed * B10 - 10 * recover * C1\nC2' = 10 * recover * C1 - 10 * recover * C2\nC3' = 10 * recover * C2 - 10 * recover * C3\nC4' = 10 * recover * C3 - 10 * recover * C4\nC5' = 10 * recover * C4 - 10 * recover * C5\nC6' = 10 * recover * C5 - 10 * recover * C6\nC7' = 10 * recover * C6 - 10 * recover * C7\nC8' = 10 * recover * C7 - 10 * recover * C8\nC9' = 10 * recover * C8 - 10 * recover * C9\nC10' = 10 * recover * C9 - 10 * recover * C10\nobserve in_bed ~ negbinomial(B, k)\nobserve convalescent ~ negbinomial(C, k)\nobserve ever_ill ~ normal(open_share * school - S - I, 10)\n"
+    }
+  ]
+}

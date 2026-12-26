@@ -1,0 +1,86 @@
+{
+  "format": "fingerpost/1",
+  "title": "Why does service C stop scaling?",
+  "question": "Adding threads stops helping. Is it waiting for a lock, held back by a fixed quota somewhere downstream, or simply out of processor cores?",
+  "source": "Live. Every measurement runs examples/mystery/service.js on this computer.",
+  "inputs": [
+    {
+      "name": "threads",
+      "label": "threads",
+      "min": 1,
+      "max": 12,
+      "step": 1
+    },
+    {
+      "name": "size",
+      "label": "job size, relative to normal",
+      "levels": [
+        0.5,
+        1,
+        2,
+        4
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "throughput",
+      "label": "jobs finished per millisecond",
+      "unit": "jobs/ms",
+      "typical": [
+        1,
+        60
+      ]
+    }
+  ],
+  "lab": {
+    "command": [
+      "node",
+      "examples/mystery/service.js",
+      "--kind",
+      "C",
+      "--threads",
+      "{threads}",
+      "--size",
+      "{size}"
+    ],
+    "repeat": 5,
+    "keep": "max"
+  },
+  "data": [],
+  "models": [
+    {
+      "id": "lock",
+      "name": "Waiting for a lock",
+      "claim": "Part of every job needs exclusive access, so only one thread can do that part at a time.",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      },
+      "source": "param job ~ lognormal(0.1, 1) : ms/jobs         # time one thread needs for a normal job\nparam held ~ uniform(0.02, 1)                   # share of a job spent holding the lock\nparam noise ~ halfnormal(0.15)                  # relative scatter between runs\nlet each = job * size\nobserve throughput ~ lognormal(min(threads, 1 / held) / each, noise)\n"
+    },
+    {
+      "id": "quota",
+      "name": "Fixed quota downstream",
+      "claim": "Something the jobs depend on allows only so many per second, however big or small they are.",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      },
+      "source": "param job ~ lognormal(0.1, 1) : ms/jobs         # time one thread needs for a normal job\nparam quota ~ lognormal(15, 1) : jobs/ms\nparam noise ~ halfnormal(0.15)                  # relative scatter between runs\nlet each = job * size\nobserve throughput ~ lognormal(min(threads / each, quota), noise)\n"
+    },
+    {
+      "id": "cores",
+      "name": "Out of cores",
+      "claim": "Nothing is shared. The machine has some fast cores and some slow ones, and then it has no more.",
+      "author": {
+        "kind": "ai",
+        "name": "Claude Opus 5.6",
+        "note": "Written while building Fingerpost, with the dataset’s background already known."
+      },
+      "source": "param job ~ lognormal(0.1, 1) : ms/jobs         # time one thread needs for a normal job\nparam fast ~ uniform(2, 10)                     # number of fast cores\nparam slow ~ uniform(0.1, 1)                    # speed of a slow core relative to a fast one\nparam noise ~ halfnormal(0.15)                  # relative scatter between runs\nlet each = job * size\nlet busy = min(threads, 10)                     # this computer has 10 cores\nobserve throughput ~ lognormal((min(busy, fast) + slow * max(0, busy - fast)) / each, noise)\n"
+    }
+  ]
+}

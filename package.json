@@ -1,0 +1,15 @@
+{
+  "name": "fingerpost",
+  "version": "0.1.0",
+  "description": "Several explanations fit what you've seen. Fingerpost computes which single measurement would tell them apart.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "fingerpost": "bin/fingerpost.js" },
+  "exports": { ".": "./src/engine/index.js" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node bin/fingerpost.js serve",
+    "test": "node --test 'test/**/*.test.js'",
+    "bench": "node bench/run-all.js"
+  }
+}
