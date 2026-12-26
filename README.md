@@ -28,3 +28,7 @@ npm run bench
 ## License
 
 MIT
+
+---
+
+Author: [Aarav Shah](https://github.com/aarav-shah2010) (`aarav-shah2010`)
